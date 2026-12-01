@@ -76,7 +76,7 @@ Without any config the app runs in demo mode, so you can also just `adb install`
 | Remote buttons | Remap buttons, send hard-wired app buttons (Netflix, Prime Video) somewhere useful, keep the Fire TV stock home away. | Accessibility service (set by `deploy.py`) |
 | Watch & listen | Pinned YouTube and Spotify cards plus your recent Spotify playlists. | [Companion service](docs/companion-api.md) for recents |
 | Share the music | Send a Spotify Jam or a Music Assistant Party join link to a chat. | Companion service, Beeper Desktop; Music Assistant for party links |
-| Music visualizer | A GPU-rendered visualizer streamed to the TV in sync with the room's speakers. | A [visualizer hub](docs/visualizer.md) |
+| Music visualizer | A GPU-rendered visualizer streamed to the TV in sync with the room's speakers. | A [visualizer hub](docs/visualizer.md), such as [tv-lyric-visualizer](https://github.com/joey12725/tv-lyric-visualizer) |
 
 Everything specific to your home is configuration: rooms, tiles, entities, hosts, the assistant's name. See [docs/configuration.md](docs/configuration.md).
 

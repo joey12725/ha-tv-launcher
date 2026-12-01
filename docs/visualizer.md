@@ -2,7 +2,7 @@
 
 The launcher can show a full-screen music visualizer that stays in time with the speakers in the room. The TV does not render it and plays no audio: a **visualizer hub** on a computer with a GPU renders the picture, encodes it as H.264 or HEVC, and streams it over a WebSocket; the TV decodes it in hardware and shows each frame at the hub's clock time.
 
-The feature is **off unless your config has a `visualizer` block**. It needs a hub that speaks the protocol below. This repo includes a stand-in hub for testing ([`scripts/visualizer_fake_hub.py`](../scripts/visualizer_fake_hub.py)): it streams a test pattern with a burnt-in clock, no audio or Home Assistant required.
+The feature is **off unless your config has a `visualizer` block**. It needs a hub that speaks the protocol below: [tv-lyric-visualizer](https://github.com/joey12725/tv-lyric-visualizer) is the full one (projectM, lyrics, Music Assistant and Home Assistant). This repo includes a stand-in hub for testing ([`scripts/visualizer_fake_hub.py`](../scripts/visualizer_fake_hub.py)): it streams a test pattern with a burnt-in clock, no audio or Home Assistant required.
 
 ```sh
 pip install aiohttp            # and ffmpeg on PATH
