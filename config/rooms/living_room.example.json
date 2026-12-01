@@ -1,0 +1,34 @@
+{
+  "_comment": "One file per TV room. Copy to rooms/living_room.json (the file name is the room id deploy.py uses).",
+  "room": "living_room",
+  "displayName": "Living Room",
+  "launch": [
+    {"label": "Plex", "icon": "plex", "action": {"type": "app", "packages": ["com.plexapp.android"]}},
+    {"label": "Spotify", "icon": "spotify", "action": {"type": "app", "packages": ["com.spotify.tv.android", "com.spotify.music"]}},
+    {"label": "YouTube", "icon": "youtube", "action": {"type": "app", "packages": ["com.amazon.firetv.youtube", "com.amazon.firetv.youtube.tv", "com.google.android.youtube.tv"]}},
+    {"label": "Console", "subtitle": "HDMI 1", "icon": "playstation", "color": "#00439C",
+     "action": {"type": "hdmi", "port": 1,
+                "fallback": {"type": "script", "entity": "script.tv_launcher_input_hdmi1"}}}
+  ],
+  "scenes": [
+    {"label": "Colorful", "icon": "colorful", "action": {"type": "script", "entity": "script.tv_launcher_colorful"}},
+    {"label": "Movie mode", "icon": "movie", "action": {"type": "script", "entity": "script.tv_launcher_movie_mode"}},
+    {"label": "Ask", "icon": "assistant", "action": {"type": "builtin", "name": "assistant"}},
+    {"label": "Share the music", "icon": "messages", "action": {"type": "builtin", "name": "jam"}}
+  ],
+  "screensaver": {
+    "_comment": "Fire OS sleeps the screen after its own timeout; start the screensaver a minute before that.",
+    "idleMinutes": 4,
+    "haModeEntity": "input_select.tv_launcher_living_room_screensaver"
+  },
+  "visualizer": {
+    "_comment": "Optional: only if you run a compatible visualizer hub (docs/visualizer.md). Delete this block otherwise.",
+    "enabled": false,
+    "hubUrl": "http://visualizer-hub.local:8787"
+  },
+  "hijackHomePackages": ["com.amazon.tv.launcher"],
+  "keyRemaps": {
+    "PROG_RED": {"type": "screensaver"}
+  },
+  "appRedirects": {}
+}

@@ -1,0 +1,32 @@
+# Your config: only the *.example.json files are tracked
+config/*.json
+config/rooms/*.json
+!config/*.example.json
+!config/rooms/*.example.json
+config/out/
+scripts/backups/
+
+# Android build
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.apk
+*.aab
+*.keystore
+*.jks
+.idea/
+*.iml
+
+# Companion runtime files
+companion/config.json
+companion/state.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+.DS_Store

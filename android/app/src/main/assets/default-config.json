@@ -1,0 +1,36 @@
+{
+  "_comment": "Built-in config used until scripts/deploy.py pushes a real one. demo=true fills empty sections with invented titles and artwork so the launcher looks complete. See docs/configuration.md.",
+  "demo": true,
+  "room": "living_room",
+  "displayName": "Living Room",
+  "weatherEntity": "weather.home",
+  "launch": [
+    {"label": "Plex", "icon": "plex", "action": {"type": "app", "packages": ["com.plexapp.android"]}},
+    {"label": "Spotify", "icon": "spotify", "action": {"type": "app", "packages": ["com.spotify.tv.android", "com.spotify.music"]}},
+    {"label": "YouTube", "icon": "youtube", "action": {"type": "app", "packages": ["com.amazon.firetv.youtube", "com.amazon.firetv.youtube.tv", "com.google.android.youtube.tv"]}},
+    {"label": "Console", "subtitle": "HDMI 1", "icon": "playstation", "color": "#00439C", "action": {"type": "hdmi", "port": 1}}
+  ],
+  "scenes": [
+    {"label": "Colorful", "icon": "colorful", "action": {"type": "script", "entity": "script.tv_launcher_colorful"}},
+    {"label": "Movie mode", "icon": "movie", "action": {"type": "script", "entity": "script.tv_launcher_movie_mode"}}
+  ],
+  "spotify": [
+    {"label": "Liked Songs", "subtitle": "Your library", "icon": "heart",
+     "action": {"type": "deeplink", "uri": "spotify:collection:tracks", "packages": ["com.spotify.tv.android", "com.spotify.music"]}}
+  ],
+  "youtube": [
+    {"label": "Watch Later", "subtitle": "Playlist", "icon": "watchlater",
+     "action": {"type": "deeplink", "uri": "https://www.youtube.com/playlist?list=WL", "packages": ["com.amazon.firetv.youtube", "com.amazon.firetv.youtube.tv", "com.google.android.youtube.tv"]}}
+  ],
+  "screensaver": {
+    "idleMinutes": 5,
+    "showClock": true,
+    "defaultMode": "pictures",
+    "modes": [
+      {"id": "pictures", "label": "Pictures", "type": "files", "seconds": 10,
+       "urls": ["asset://demo/harbor.jpg", "asset://demo/valley.jpg", "asset://demo/orbit.jpg", "asset://demo/saltwater.jpg", "asset://demo/lanterns.jpg"],
+       "folder": "screensaver"},
+      {"id": "ambient", "label": "Aurora", "type": "web", "url": "asset://aurora.html"}
+    ]
+  }
+}

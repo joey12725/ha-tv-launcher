@@ -1,0 +1,39 @@
+{
+  "_comment": "Copy to companion/config.json (gitignored) and fill in. Keys starting with _ are ignored.",
+  "companionToken": "CHANGE-ME-to-a-long-random-string",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8787
+  },
+  "statePath": "state.json",
+  "spotify": {
+    "clientId": "YOUR_SPOTIFY_APP_CLIENT_ID",
+    "redirectUri": "http://127.0.0.1:8888/callback",
+    "recentCacheSeconds": 300
+  },
+  "beeper": {
+    "baseUrl": "http://127.0.0.1:23373",
+    "token": "YOUR_BEEPER_DESKTOP_API_TOKEN",
+    "timeoutSeconds": 10,
+    "matchScanLimit": 200
+  },
+  "ha": {
+    "url": "http://homeassistant.local:8123",
+    "token": "YOUR_HOME_ASSISTANT_LONG_LIVED_TOKEN",
+    "jamLinkEntity": "input_text.spotify_jam_link"
+  },
+  "share": {
+    "template": "Spotify Jam in the {room}: {jam_link}",
+    "partyTemplate": "Add songs to the {room} queue: {link}",
+    "defaultRoom": "living room",
+    "pinned": [
+      {
+        "name": "#general",
+        "network": "Discord",
+        "serverLabel": "Neighborhood Music Club",
+        "chatId": "REPLACE_WITH_BEEPER_CHAT_ID",
+        "match": { "titleContains": "general", "network": "discord" }
+      }
+    ]
+  }
+}

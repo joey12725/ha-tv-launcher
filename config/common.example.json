@@ -1,0 +1,77 @@
+{
+  "_comment": "Shared by every TV. Copy to common.json. deploy.py deep-merges common.json <- rooms/<room>.json <- secrets.json (arrays in a room file replace these). Keys starting with _ are dropped. Reference: docs/configuration.md.",
+  "homeAssistant": {
+    "url": "http://homeassistant.local:8123",
+    "token": ""
+  },
+  "plex": {
+    "url": "",
+    "token": ""
+  },
+  "immich": {
+    "url": "",
+    "apiKey": "",
+    "albumIds": []
+  },
+  "assistant": {
+    "_comment": "Any OpenAI-compatible chat endpoint. For a Hermes agent: enable its API server (API_SERVER_ENABLED=true, API_SERVER_KEY=...) and point url at http://<host>:8642/v1. apiKey goes in secrets.json.",
+    "name": "Assistant",
+    "url": "",
+    "model": "hermes-agent",
+    "suggestions": ["What's the weather tomorrow?", "Dim the living room lights"]
+  },
+  "companion": {
+    "_comment": "Optional Spotify recent playlists + 'Share the music' service (companion/ in this repo, or anything that implements docs/companion-api.md). url + token go in secrets.json.",
+    "url": "",
+    "token": "",
+    "pinned": []
+  },
+  "musicAssistant": {
+    "_comment": "Optional. Lets 'Share the music' send a Music Assistant Party join link. Use a token from a non-admin Music Assistant user.",
+    "url": "",
+    "token": ""
+  },
+  "weatherEntity": "weather.home",
+  "hero": {
+    "autoplay": true,
+    "sound": false,
+    "showClip": "PREVIOUS",
+    "movieClip": "TRAILER",
+    "stillAfterSeconds": 30
+  },
+  "spotifyRecentCount": 6,
+  "spotify": [
+    {"label": "Liked Songs", "subtitle": "Your library", "icon": "heart",
+     "action": {"type": "deeplink", "uri": "spotify:collection:tracks", "packages": ["com.spotify.tv.android", "com.spotify.music"]}}
+  ],
+  "youtube": [
+    {"label": "Watch Later", "subtitle": "Playlist", "icon": "watchlater",
+     "action": {"type": "deeplink", "uri": "https://www.youtube.com/playlist?list=WL",
+                "packages": ["com.amazon.firetv.youtube", "com.amazon.firetv.youtube.tv", "com.google.android.youtube.tv"]}}
+  ],
+  "screensaver": {
+    "idleMinutes": 5,
+    "clipMinutes": 6,
+    "showClock": true,
+    "dim": 0.0,
+    "defaultMode": "pictures",
+    "restricted": {
+      "_comment": "Plex titles with these labels never play in the screensaver. haControl=true lets the Home Assistant input_boolean lift that while it is on.",
+      "excludeLabels": ["restricted"],
+      "haControl": false,
+      "haEntity": "input_boolean.tv_launcher_allow_restricted"
+    },
+    "modes": [
+      {"id": "pictures", "label": "Our pictures", "type": "files", "folder": "screensaver", "seconds": 12},
+      {"id": "shows", "label": "Shows we've watched", "type": "plex", "section": "TV Shows", "watched": "watched", "maxTitles": 40},
+      {"id": "movies", "label": "Random movies", "type": "plex", "section": "Movies", "watched": "any"},
+      {"id": "photos", "label": "Photo library", "type": "immich", "videos": false, "seconds": 12},
+      {"id": "fireplace", "label": "Fireplace", "type": "youtube", "video": "https://www.youtube.com/watch?v=<video id>", "sound": false, "randomStart": true},
+      {"id": "mix", "label": "Shows + pictures", "type": "mix", "modes": ["shows", "pictures"]},
+      {"id": "ambient", "label": "Aurora", "type": "web", "url": "asset://aurora.html"}
+    ]
+  },
+  "hijackHomePackages": [],
+  "keyRemaps": {},
+  "appRedirects": {}
+}

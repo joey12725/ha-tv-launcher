@@ -1,0 +1,126 @@
+# Home Assistant package for HA TV Launcher.
+#
+# Copy to <config>/packages/tv_launcher.yaml, make sure configuration.yaml has
+#   homeassistant:
+#     packages: !include_dir_named packages
+# then restart Home Assistant. Rename living_room / light.living_room etc. to match your setup.
+#
+# Everything the TV does for Home Assistant goes through one event, tv_launcher_command, with
+# event_data {room: <room id or "all">, command: ..., ...}. The scripts below are friendly wrappers.
+# The TV reports back through sensor.tv_launcher_<room> (state: home, screensaver, media, visualizer
+# or the package in front), which the launcher creates itself.
+
+input_select:
+  # Screensaver mode for one TV. Options are the mode *labels* from the TV config
+  # (scripts/ha_setup.mjs creates/updates these from your config instead, if you prefer).
+  tv_launcher_living_room_screensaver:
+    name: TV launcher Living Room screensaver
+    icon: mdi:television-ambient-light
+    options:
+      - Our pictures
+      - Shows we've watched
+      - Random movies
+      - Aurora
+
+input_boolean:
+  # Only used if screensaver.restricted.haControl is true: on = restricted Plex titles may play.
+  tv_launcher_allow_restricted:
+    name: TV launcher allow restricted
+    icon: mdi:lock-open-variant
+    initial: false
+
+script:
+  # Scene buttons on the home screen (rooms/<room>.json "scenes") call scripts like these.
+  tv_launcher_colorful:
+    alias: "TV: Colorful lights"
+    icon: mdi:palette
+    sequence:
+      - action: light.turn_on
+        target: {entity_id: light.living_room}
+        data: {hs_color: [300, 70], brightness_pct: 70}
+
+  tv_launcher_movie_mode:
+    alias: "TV: Movie mode"
+    icon: mdi:movie-open
+    sequence:
+      - action: light.turn_on
+        target: {entity_id: light.living_room}
+        data: {brightness_pct: 8, color_temp_kelvin: 2200}
+
+  # HDMI tile fallback for streaming boxes (no TV Input Framework): switch the TV's input another way,
+  # e.g. an IR blaster or the TV's own integration. Replace the action with whatever your TV needs.
+  tv_launcher_input_hdmi1:
+    alias: "TV: Switch to HDMI 1"
+    icon: mdi:video-input-hdmi
+    sequence:
+      - action: media_player.select_source
+        target: {entity_id: media_player.living_room_tv}
+        data: {source: HDMI 1}
+
+  tv_launcher_screensaver:
+    alias: "TV: Start screensaver"
+    icon: mdi:television-ambient-light
+    fields:
+      room: {name: TV, required: true, default: living_room, selector: {text: {}}}
+      mode: {name: Mode, description: "Mode id or label (empty = the TV's current choice)", selector: {text: {}}}
+    sequence:
+      - event: tv_launcher_command
+        event_data: {room: "{{ room }}", command: screensaver, mode: "{{ mode | default('') }}"}
+
+  tv_launcher_ask_assistant:
+    alias: "TV: Ask the assistant"
+    icon: mdi:chat-processing
+    description: Opens the assistant panel on a TV and, if a prompt is given, asks it straight away.
+    fields:
+      room: {name: TV, required: true, default: living_room, selector: {text: {}}}
+      prompt: {name: Prompt, selector: {text: {multiline: true}}}
+    sequence:
+      - event: tv_launcher_command
+        event_data: {room: "{{ room }}", command: assistant, prompt: "{{ prompt | default('') }}"}
+
+  tv_launcher_launch:
+    alias: "TV: Open an app or tile"
+    icon: mdi:application
+    fields:
+      room: {name: TV, required: true, default: living_room, selector: {text: {}}}
+      target: {name: Tile label or package, required: true, example: Plex, selector: {text: {}}}
+    sequence:
+      - event: tv_launcher_command
+        event_data: {room: "{{ room }}", command: launch, target: "{{ target }}"}
+
+  # One-off audio/video on a TV (scripts/ha_media_setup.py installs a richer version with a media picker).
+  tv_launcher_play_url:
+    alias: "TV: Play a URL"
+    icon: mdi:play-box
+    fields:
+      room: {name: TV, required: true, default: living_room, selector: {text: {}}}
+      url: {name: URL, required: true, description: "http(s) URL, /local/... or media-source://...", selector: {text: {}}}
+      title: {name: Title, selector: {text: {}}}
+    sequence:
+      - event: tv_launcher_command
+        event_data: {room: "{{ room }}", command: play_media, url: "{{ url }}", title: "{{ title | default('') }}"}
+
+automation:
+  # Example: the fireplace at dusk, pictures the rest of the time. Disabled until you enable it.
+  - id: tv_launcher_evening_screensaver
+    alias: "TV launcher: evening screensaver"
+    initial_state: false
+    triggers:
+      - trigger: sun
+        event: sunset
+    actions:
+      - action: input_select.select_option
+        target: {entity_id: input_select.tv_launcher_living_room_screensaver}
+        data: {option: Aurora}
+
+  # Example: when everyone leaves, send every TV home (stops whatever was playing in the launcher).
+  - id: tv_launcher_away_home
+    alias: "TV launcher: home screen when away"
+    initial_state: false
+    triggers:
+      - trigger: state
+        entity_id: zone.home
+        to: "0"
+    actions:
+      - event: tv_launcher_command
+        event_data: {room: all, command: home}

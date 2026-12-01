@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and unit-test
+        run: ./android/gradlew -p android --no-daemon assembleDebug testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Companion tests
+        run: python -m unittest discover -s companion/tests -t .
+      - name: Scripts compile
+        run: python -m py_compile scripts/*.py tools/demo-art/*.py
+      - name: Example configs are valid JSON and YAML
+        run: |
+          for f in config/*.example.json config/rooms/*.example.json companion/config.example.json android/app/src/main/assets/default-config.json; do
+            python -m json.tool "$f" > /dev/null || { echo "bad JSON: $f"; exit 1; }
+          done
+          pip install --quiet pyyaml
+          python -c "import yaml; yaml.safe_load(open('homeassistant/packages/tv_launcher.yaml'))"

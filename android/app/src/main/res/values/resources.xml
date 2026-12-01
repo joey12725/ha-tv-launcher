@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">TV Launcher</string>
+    <string name="dream_name">TV Launcher screensaver</string>
+    <string name="accessibility_name">TV Launcher remote buttons</string>
+    <string name="accessibility_description">Remaps remote buttons, sends the stock home screen and app buttons to your apps, and lets Home Assistant switch the TV.</string>
+
+    <color name="bg">#0B0B10</color>
+    <color name="accent">#F5A524</color>
+
+    <style name="Theme.Launcher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <style name="Theme.Launcher.Black">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

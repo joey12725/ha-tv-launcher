@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #05050a; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Slow drifting aurora ribbons. Cheap enough for a Fire TV stick: low-res canvas, upscaled.
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+const W = 480, H = 270;
+c.width = W; c.height = H;
+const bands = [
+  { hue: 32,  speed: 0.00011, amp: 38, y: 0.62, width: 70 },
+  { hue: 280, speed: 0.00008, amp: 46, y: 0.48, width: 90 },
+  { hue: 190, speed: 0.00013, amp: 30, y: 0.36, width: 60 },
+];
+function frame(t) {
+  g.fillStyle = 'rgba(5,5,10,0.18)';
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  for (const b of bands) {
+    for (let x = 0; x <= W; x += 3) {
+      const p = x / W;
+      const y = H * b.y + Math.sin(p * 5 + t * b.speed * 6) * b.amp + Math.sin(p * 13 - t * b.speed * 9) * b.amp * 0.3;
+      const grad = g.createLinearGradient(x, y - b.width, x, y + b.width);
+      const hue = b.hue + Math.sin(t * 0.00005 + p * 2) * 25;
+      grad.addColorStop(0, `hsla(${hue},80%,55%,0)`);
+      grad.addColorStop(0.5, `hsla(${hue},85%,60%,0.05)`);
+      grad.addColorStop(1, `hsla(${hue},80%,55%,0)`);
+      g.fillStyle = grad;
+      g.fillRect(x, y - b.width, 3, b.width * 2);
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

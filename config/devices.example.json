@@ -1,0 +1,17 @@
+{
+  "_comment": "Which TV is which, for scripts/deploy.py. Copy to devices.json. host = IP for network ADB (port 5555); null = scan the LAN for a device whose model/manufacturer contains 'match'. kind: firetv | googletv. wake = optional Home Assistant service sent once if the TV doesn't answer. haEntity = the Android TV media_player for deploy_via_ha.py.",
+  "living_room": {
+    "host": "10.0.0.50",
+    "kind": "firetv",
+    "haEntity": "media_player.living_room_fire_tv",
+    "wake": {
+      "service": "remote.send_command",
+      "data": {"entity_id": "remote.living_room_ir", "command": "tv_power"}
+    }
+  },
+  "bedroom": {
+    "host": null,
+    "match": "chromecast",
+    "kind": "googletv"
+  }
+}

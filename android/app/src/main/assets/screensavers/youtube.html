@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* Exactly screen-sized. Oversizing it (to push YouTube's title bar off-screen) makes some Fire TVs'
+     hardware video plane mis-scale the picture, leaving black bars on the right and bottom. */
+  #wrap { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  #wrap iframe, #player { display: block; width: 100%; height: 100%; border: 0; }
+  #wrap { opacity: 0; transition: opacity 2.5s ease; }
+  #wrap.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="player"></div></div>
+<script>
+// Filled in by ScreensaverController.showYoutube().
+const VIDEO = '__VIDEO__', MUTE = __MUTE__ === 1, RANDOM_START = __RANDOM_START__ === 1;
+let player, started = false;
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    videoId: VIDEO,
+    host: 'https://www.youtube-nocookie.com',
+    playerVars: {
+      autoplay: 1, mute: MUTE ? 1 : 0, controls: 0, disablekb: 1, fs: 0, rel: 0,
+      iv_load_policy: 3, playsinline: 1, modestbranding: 1, cc_load_policy: 0,
+      origin: location.origin, widget_referrer: location.href,
+    },
+    events: {
+      onReady: (e) => {
+        if (MUTE) e.target.mute();
+        const len = e.target.getDuration();
+        // Long fire/ambient videos: drop in somewhere new each time instead of always the first log.
+        if (RANDOM_START && len > 1200) e.target.seekTo(Math.floor(len * (0.05 + Math.random() * 0.75)), true);
+        e.target.playVideo();
+      },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING && !started) {
+          started = true;
+          document.getElementById('wrap').classList.add('on');
+        }
+        if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(0, true); e.target.playVideo(); }
+        // Never sit paused (e.g. after a buffering hiccup).
+        if (e.data === YT.PlayerState.PAUSED) setTimeout(() => player.playVideo(), 1500);
+      },
+      onError: () => setTimeout(() => location.reload(), 30000),
+    },
+  });
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
